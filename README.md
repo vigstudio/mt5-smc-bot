@@ -112,12 +112,76 @@ Smart Money Concepts (SMC) trading bot for MetaTrader 5 with auto-drawn indicato
 - **EA**: ✅ Complete - Phase 3 implemented
 - **Tests**: ✅ Basic test framework
 
-## Next Steps
+## Files
 
-1. Test indicator on demo account (15m timeframe)
-2. Validate SMC detection accuracy
-3. Implement Phase 3 (Intelligent Entry)
-4. Backtest and optimize parameters
+| File | Mô tả | Lines |
+|------|---------|-------|
+| **SMC_Complete.mq5** | All-in-One: EA + Indicator | 460+ |
+
+## Cách Sử Dụng
+
+**Cách 1: File All-in-One (Khuyên dụng)**
+1. Biên dịch file `SMC_Complete.mq5` → `SMC_Complete.ex5`
+2. Copy vào thư mục MT5 Experts hoặc Indicators
+3. Attach vào chart M15
+4. Chọn chế độ EA trong đầu vào
+
+**Cách 2: 5 File Riêng Làng**
+1. Copy: Include/* → MT5/Include/
+2. Attach: SMC_Indicator.mq5 vào chart trước
+3. Attach: SMC_TradingBot.mq5 vào chart sau
+4. Chọn Indicator only mode trong EA (MODE_EA = false)
+
+## Cài Đặt Trên Bot
+
+```
+=== Chế Độ Hoạt Động ===
+MODE_EA: true  → EA Tự động (việc_indicator_buffers)
+                   false → Chỉ Indicator (không giao dịch)
+
+=== SMC Detection ===
+PRIMARY_TF: M15 (scalping - 15 phút)
+HIGHER_TF: H1 (khung thời gian cao - 1 giờ)
+SWING_BAR_COUNT: 3 (xuất định nhanh cho scalping)
+
+=== Quản Lý Rủi Ro ===
+RISK_PER_TRADE: 2.0 (Dũng cảm - 2% mỗi lệnh)
+REWARD_RATIO: 2.0 (Tỷ lệ 1:2)
+MAX_POSITIONS: 3 (Tối đa 3 lệnh)
+DAILY_LOSS_LIMIT: 10.0 (Giới hạn lỗ 10%/ngày)
+MAX_SPREAD: 30 (Nệg chênh lệch tối đa 30 points)
+
+=== Cài Đặt Vào Lệnh ===
+MIN_CONFIRMATIONS: 2 (Cần 2 xác nhận: FVG + BOS)
+REQUIRE_FVG: true (Yêu cầu FVG khớp)
+REQUIRE_BOS: true (Yêu cầu BOS xác nhận)
+
+=== Stop Loss ===
+STOP_DISTANCE_PIPS: 15 (Khoảng cách SL 15 pips)
+TRAIL_DISTANCE_PIPS: 10 (Trailing cách 10 pips)
+TRAIL_START_PIPS: 15 (Bắt đầu trailing sau 15 pips lời)
+USE_HYBRID_SL: true (Kết hợp: Cố định + Trailing)
+```
+
+## Hướng Dẫn Sử Dụng
+
+1. Biên dịch **SMC_Complete.mq5** thành **.ex5**
+2. Copy vào **MT5/Experts/**
+3. Mở chart **M15 EURUSD** (hoặc cặp khác)
+4. Kéo file vào chart
+5. EA tự động:
+   - Vẽ chỉ bao (Order Block boxes)
+   - Tìm tín hiệu vào lệnh
+   - Quản lý rủi ro tự động
+   - Trailing stop khi có lời
+
+## License
+
+Proprietary - Dark Magic Bot
+
+---
+
+*Updated: 2026-02-11*
 
 ## License
 
