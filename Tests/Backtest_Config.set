@@ -1,0 +1,130 @@
+;+------------------------------------------------------------------+
+//| Backtest Configuration - SMC Trading Bot                          |
+//+------------------------------------------------------------------+
+// Dark Magic Bot - MT5 SMC Trading Bot Backtest Settings
+// Strategy Tester Configuration File
+//+------------------------------------------------------------------+
+
+;+------------------------------------------------------------------+
+//| General Settings                                                   |
+//+------------------------------------------------------------------+
+TesterSymbol=EURUSD
+TesterPeriod=M15
+TesterModel=0           ; 0=Every tick, 1=Open prices only, 2=1 minute OHLC, 3=8 minute OHLC, 4=Daily
+TesterSpread=15
+TesterTerminal=4          ; 0=Primary MT5, 4=MetaTrader 5 Hedge Fund
+TesterLogin=
+TesterPassword=
+TesterKeepHistory=true
+TestOptimization=true
+TestDateEnable=false
+TestFromDate=2024.01.01
+TestToDate=2025.01.01
+TestReplaceReport=false
+TestShutdown=false
+
+;+------------------------------------------------------------------+
+//| Money Management Settings                                        |
+//+------------------------------------------------------------------+
+; Initial Deposit
+Deposit=10000
+Currency=USD
+
+;+------------------------------------------------------------------+
+//| Optimization Settings                                               |
+//+------------------------------------------------------------------+
+; Enable optimization
+OptimizationMode=0        ; 0=Slow complete algorithm, 1=Fast genetic based, 2=Fast genetic based
+
+; Optimization Criteria
+OptimizationCriterion=0    ; 0=Max drawdown%, 1=Max profit%, 2=Max profit$,
+                         ; 3=Max expected payoff%, 4=Recovery factor%, 5=Sharpe ratio,
+                         ; 6=Margin call level%, 7=Stability%, 8=Custom max
+OptimizationProfitFactor=0.1
+
+; Genetic optimization settings (if mode 1 or 2)
+OptimizationGSPointCount=5    ; Number of points for genetic algorithm
+OptimizationGSGenerations=5   ; Number of generations
+OptimizationGenomeSize=50    ; Size of genome population
+
+;+------------------------------------------------------------------+
+//| Forward Test Settings                                             |
+//+------------------------------------------------------------------+
+; Use these for out-of-sample testing
+ForwardMode=true
+ForwardDateFrom=2024.06.01
+ForwardDateTo=2024.12.31
+ForwardSymbol=EURUSD
+ForwardPeriod=M15
+ForwardDeposit=10000
+ForwardCurrency=USD
+
+;+------------------------------------------------------------------+
+//| Visual Testing                                                   |
+//+------------------------------------------------------------------+
+; Enable visual mode to see trading on chart
+VisualMode=true
+VisualSlippage=5
+
+;+------------------------------------------------------------------+
+//| Logging                                                         |
+//+------------------------------------------------------------------+
+LogLevel=0              ; 0=No logging, 1=Errors only, 2=Warnings only, 3=Full log
+LogFile=test_results.log
+LogConfigLevel=0        ; 0=Main, 1=States, 2=Inputs
+
+;+------------------------------------------------------------------+
+//| Core EA Inputs (for reference)                                    |
+//+------------------------------------------------------------------+
+; Risk Management (Validated: Aggressive 2%)
+RISK_PER_TRADE=2.0
+REWARD_RATIO=2.0
+MAX_POSITIONS=3
+DAILY_LOSS_LIMIT=10.0
+MAX_SPREAD=30
+
+; Entry Settings
+MIN_CONFIRMATIONS=2
+REQUIRE_FVG=true
+REQUIRE_BOS=true
+REQUIRE_HTF=false
+
+; Stop Loss Settings (Scalping: 15 pip base)
+STOP_DISTANCE_PIPS=15
+TRAIL_DISTANCE_PIPS=10
+TRAIL_START_PIPS=15
+USE_HYBRID_SL=true
+
+; Partial TP
+ENABLE_PARTIAL_TP=true
+PARTIAL_TP_PERCENT=0.5
+PARTIAL_TP_PIPS=15
+
+; News Filter
+ENABLE_NEWS_FILTER=true
+NEWS_IMPACT_FILTER=2
+
+; SMC Detection (Scalping: 3-bar swing)
+PRIMARY_TF=PERIOD_M15
+HIGHER_TF=PERIOD_H1
+SWING_BAR_COUNT=3
+OB_MIN_SIZE_PIPS=5
+OB_MAX_SIZE_PIPS=30
+OB_USE_VOLUME_FILTER=true
+FVG_MIN_SIZE_PIPS=3
+
+; Visual Settings
+COLOR_BULLISH_OB=clrLime
+COLOR_BEARISH_OB=clrRed
+COLOR_BULLISH_FVG=clrSpringGreen
+COLOR_BEARISH_FVG=clrCrimson
+COLOR_BOS=clrBlue
+COLOR_CHOCH=clrOrange
+BOX_TRANSPARENCY=75
+MAX_ZONES_DISPLAY=50
+SHOW_ORDER_BLOCKS=true
+SHOW_FVG=true
+SHOW_BOS_CHOCH=true
+SHOW_SWINGS=true
+
+;+------------------------------------------------------------------+

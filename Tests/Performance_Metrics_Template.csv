@@ -1,0 +1,98 @@
+//+------------------------------------------------------------------+
+//| Performance Metrics Template - SMC Trading Bot                      |
+//+------------------------------------------------------------------+
+// Performance tracking spreadsheet for backtest results
+// Copy this template to track your optimization results
+
+;+------------------------------------------------------------------+
+//| Backtest Results Summary                                          |
+//+------------------------------------------------------------------+
+Date: ___________
+Symbol: EURUSD
+Period: M15
+Spread: 15 points
+Model: Every tick
+Deposit: $10,000
+
+;+------------------------------------------------------------------+
+//| Performance Metrics                                                 |
+//+------------------------------------------------------------------+
+
+; Total Trades
+Total Trades: ___
+Winning Trades: ___
+Losing Trades: ___
+Win Rate: ___%
+
+; Profitability
+Total Profit: $___
+Total Loss: $___
+Net Profit: $___
+Profit Factor: ___
+Expected Payoff: ___%
+Recovery Factor: ___%
+
+; Risk Metrics
+Largest Drawdown: $___ (___%)
+Max Drawdown: $___ (___%)
+Average Drawdown: $___ (___%)
+Sharpe Ratio: ___
+
+; Trade Duration
+Average Trade Duration: ___ hours
+Longest Trade: ___ hours
+Shortest Trade: ___ hours
+
+;+------------------------------------------------------------------+
+//| Parameter Settings Used                                          |
+//+------------------------------------------------------------------+
+Risk per Trade: ___%
+Reward Ratio: 1:___
+Min Confirmations: ___
+Stop Distance: ___ pips
+Trail Distance: ___ pips
+OB Min Size: ___ pips
+OB Max Size: ___ pips
+
+; Entry Filters
+FVG Required: Yes/No
+BOS Required: Yes/No
+HTF Required: Yes/No
+
+;+------------------------------------------------------------------+
+//| Optimization Notes                                                |
+//+------------------------------------------------------------------+
+Optimization Mode: Slow/Genetic
+Best Result: Pass #___
+Parameter Values:
+[RISK_PER_TRADE] ___
+[REWARD_RATIO] ___
+[STOP_DISTANCE_PIPS] ___
+[TRAIL_DISTANCE_PIPS] ___
+[OB_MIN_SIZE_PIPS] ___
+[MIN_CONFIRMATIONS] ___
+
+;+------------------------------------------------------------------+
+//| Forward Test Results (if applicable)                             |
+//+------------------------------------------------------------------+
+Period: ___ to ___
+Starting Balance: $___
+Ending Balance: $___
+Total Return: ___%
+
+;+------------------------------------------------------------------+
+//| Analysis & Notes                                                  |
+//+------------------------------------------------------------------+
+Strengths:
+__________
+__________
+
+Weaknesses:
+__________
+__________
+
+Recommendations:
+__________
+__________
+
+;+------------------------------------------------------------------+
