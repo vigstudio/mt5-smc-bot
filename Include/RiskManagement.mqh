@@ -7,15 +7,8 @@
 #property strict
 
 #include <Trade/Trade.mqh>
-
-//+------------------------------------------------------------------+
-//| Risk Management Input Parameters                                     |
-//+------------------------------------------------------------------+
-input double RISK_PER_TRADE = 2.0;              // % of balance per trade (Aggressive)
-input double REWARD_RATIO = 2.0;                   // Risk:Reward ratio (2:1)
-input int MAX_POSITIONS = 3;                         // Max concurrent positions
-input double DAILY_LOSS_LIMIT = 10.0;              // Daily loss limit % (Aggressive)
-input int MAX_SPREAD = 30;                          // Max spread (points)
+#include "SMCDefinitions.mqh"
+#include "SMCUtils.mqh"
 
 //+------------------------------------------------------------------+
 //| Daily Tracking Variables                                          |
@@ -29,7 +22,7 @@ double g_dailyPnL = 0.0;
 //+------------------------------------------------------------------+
 
 // Calculate Position Size Based on Risk
-double calculatePositionSize(double entryPrice, double stopLoss, double accountRiskPercent = RISK_PER_TRADE) {
+double calculatePositionSize(double entryPrice, double stopLoss, double accountRiskPercent) {
     // Get account balance
     double balance = AccountInfoDouble(ACCOUNT_BALANCE);
     if(balance <= 0) {
@@ -100,7 +93,7 @@ double calculateStopLoss(double entryPrice, ENUM_ORDER_TYPE orderType, int dista
 }
 
 // Calculate Take Profit Level
-double calculateTakeProfit(double entryPrice, double stopLoss, double riskRewardRatio = REWARD_RATIO) {
+double calculateTakeProfit(double entryPrice, double stopLoss, double riskRewardRatio = 2.0) {
     double riskDistance = MathAbs(entryPrice - stopLoss);
     double rewardDistance = riskDistance * riskRewardRatio;
 
@@ -154,7 +147,7 @@ bool validateRiskEntry() {
 
     // 3. Check daily loss limit
     if(checkDailyLossLimit()) {
-        logError("Daily loss limit reached: " + DoubleToString(DAILY_LOSS_LIMIT) + "%");
+        logError("Daily loss limit reached");
         return false;
     }
 
@@ -190,8 +183,8 @@ bool checkDailyLossLimit() {
     g_dailyPnL = currentBalance - g_dailyStartBalance;
     double dailyPnLPercent = (g_dailyPnL / g_dailyStartBalance) * 100.0;
 
-    if(dailyPnLPercent <= -DAILY_LOSS_LIMIT) {
-        logWarning("Daily loss: " + DoubleToString(dailyPnLPercent, 2) + "% (limit: " + DoubleToString(DAILY_LOSS_LIMIT) + "%)");
+    if(dailyPnLPercent <= -10.0) {  // Using 10% hardcoded
+        logWarning("Daily loss: " + DoubleToString(dailyPnLPercent, 2) + "% (limit: 10.0%)");
         return true;
     }
 
@@ -206,45 +199,6 @@ double calculateRequiredMargin(double lots) {
         return 0;
     }
     return margin;
-}
-
-//+------------------------------------------------------------------+
-//| Position Limits                                                 |
-//+------------------------------------------------------------------+
-
-// Check if Can Open New Position
-bool canOpenNewPosition() {
-    int currentPositionCount = 0;
-    double currentRisk = 0;
-
-    for(int i = PositionsTotal() - 1; i >= 0; i--) {
-        if(PositionSelectByTicket(PositionGetTicket(i))) {
-            if(PositionGetInteger(POSITION_MAGIC) == EA_MAGIC) {
-                currentPositionCount++;
-                // Calculate current risk
-                double posSL = PositionGetDouble(POSITION_SL);
-                double posOpen = PositionGetDouble(POSITION_PRICE_OPEN);
-                double posVolume = PositionGetDouble(POSITION_VOLUME);
-                double riskAmount = MathAbs(posOpen - posSL) / getPipValue() * posVolume;
-                currentRisk += riskAmount;
-            }
-        }
-    }
-
-    // Check max positions
-    if(currentPositionCount >= MAX_POSITIONS) {
-        logWarning("Max positions reached: " + IntegerToString(MAX_POSITIONS));
-        return false;
-    }
-
-    // Check total risk
-    double maxRisk = AccountInfoDouble(ACCOUNT_BALANCE) * (RISK_PER_TRADE / 100.0) * MAX_POSITIONS;
-    if(currentRisk >= maxRisk) {
-        logWarning("Maximum risk exposure reached");
-        return false;
-    }
-
-    return true;
 }
 
 //+------------------------------------------------------------------+

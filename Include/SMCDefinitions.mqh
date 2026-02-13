@@ -48,7 +48,6 @@ input color COLOR_BOS = clrBlue;                     // BOS marker color
 input color COLOR_CHOCH = clrOrange;                  // CHoCH marker color
 input color COLOR_SWING_HIGH = clrDodgerBlue;         // Swing high color
 input color COLOR_SWING_LOW = clrTomato;             // Swing low color
-input int BOX_TRANSPARENCY = 75;                    // Box transparency (0-255)
 
 // Show/Hide Options
 input group "=== Display Options ==="
@@ -152,22 +151,6 @@ SMCSwingPoint g_swings[];
 SMCOrderBlock g_orderBlocks[];
 SMCFairValueGap g_fvgs[];
 SMCStructureBreak g_structureBreaks[];
-
-//+------------------------------------------------------------------+
-//| Function Declarations                                               |
-//+------------------------------------------------------------------+
-void initializeSMCArrays();
-void clearSMCArrays();
-int findSwingHigh(int shift, int barCount);
-int findSwingLow(int shift, int barCount);
-bool isBullishCandle(int shift);
-bool isBearishCandle(int shift);
-double getPipValue(string symbol);
-double normalizePrice(double price, string symbol);
-string formatPrice(double price);
-string generateObjectName(string prefix, string type, int index);
-datetime getBarTime(int shift);
-ENUM_TIMEFRAMES getCurrentTF();
 
 //+------------------------------------------------------------------+
 //| Array Initialization                                                |

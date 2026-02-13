@@ -6,7 +6,7 @@
 #property version   "1.00"
 #property strict
 
-#include <SMCDefinitions.mqh>
+#include "SMCDefinitions.mqh"
 
 //+------------------------------------------------------------------+
 //| Global Variables                                                   |
@@ -36,42 +36,52 @@ datetime getCurrentBarTime() {
 //| Swing Point Detection                                             |
 //+------------------------------------------------------------------+
 
-// Find Swing High
+// Find Swing High (current timeframe)
 int findSwingHigh(int shift, int barCount = 3) {
+    return findSwingHigh(shift, barCount, _Period);
+}
+
+// Find Swing High (with timeframe)
+int findSwingHigh(int shift, int barCount, ENUM_TIMEFRAMES timeframe) {
     if(shift < barCount) return -1;
 
-    double currentHigh = iHigh(_Symbol, _Period, shift);
+    double currentHigh = iHigh(_Symbol, timeframe, shift);
 
     // Check bars to the left
     for(int i = 1; i <= barCount; i++) {
-        if(iHigh(_Symbol, _Period, shift + i) >= currentHigh)
+        if(iHigh(_Symbol, timeframe, shift + i) >= currentHigh)
             return -1;  // Higher or equal bar found to left
     }
 
     // Check bars to the right
     for(int i = 1; i <= barCount; i++) {
-        if(iHigh(_Symbol, _Period, shift - i) >= currentHigh)
+        if(iHigh(_Symbol, timeframe, shift - i) >= currentHigh)
             return -1;  // Higher or equal bar found to right
     }
 
     return shift;  // Confirmed swing high
 }
 
-// Find Swing Low
+// Find Swing Low (current timeframe)
 int findSwingLow(int shift, int barCount = 3) {
+    return findSwingLow(shift, barCount, _Period);
+}
+
+// Find Swing Low (with timeframe)
+int findSwingLow(int shift, int barCount, ENUM_TIMEFRAMES timeframe) {
     if(shift < barCount) return -1;
 
-    double currentLow = iLow(_Symbol, _Period, shift);
+    double currentLow = iLow(_Symbol, timeframe, shift);
 
     // Check bars to the left
     for(int i = 1; i <= barCount; i++) {
-        if(iLow(_Symbol, _Period, shift + i) <= currentLow)
+        if(iLow(_Symbol, timeframe, shift + i) <= currentLow)
             return -1;  // Lower or equal bar found to left
     }
 
     // Check bars to the right
     for(int i = 1; i <= barCount; i++) {
-        if(iLow(_Symbol, _Period, shift - i) <= currentLow)
+        if(iLow(_Symbol, timeframe, shift - i) <= currentLow)
             return -1;  // Lower or equal bar found to right
     }
 
@@ -142,7 +152,7 @@ SMCSwingPoint getLastSwingPoint(bool isHigh = NULL) {
 //+------------------------------------------------------------------+
 
 // Create Rectangle Box (for OB/FVG)
-bool createBox(string name, datetime time1, double price1, datetime time2, double price2, color clr, int transparency = 75) {
+bool createBox(string name, datetime time1, double price1, datetime time2, double price2, color clr) {
     // Delete if exists
     if(ObjectFind(0, name) >= 0)
         ObjectDelete(0, name);
@@ -160,7 +170,6 @@ bool createBox(string name, datetime time1, double price1, datetime time2, doubl
     ObjectSetInteger(0, name, OBJPROP_STYLE, STYLE_SOLID);
     ObjectSetInteger(0, name, OBJPROP_WIDTH, 1);
     ObjectSetInteger(0, name, OBJPROP_SELECTABLE, true);
-    ObjectSetInteger(0, name, OBJPROP_TRANSPARENCY, transparency);
     ObjectSetString(0, name, OBJPROP_TOOLTIP, name);
 
     return true;
@@ -445,6 +454,106 @@ bool isFVGFilled(SMCFairValueGap &fvg) {
         // Bearish FVG filled when price trades into gap
         return currentPrice >= fvg.bottomPrice && currentPrice <= fvg.topPrice;
     }
+}
+
+//+------------------------------------------------------------------+
+//| Update Functions                                                  |
+//+------------------------------------------------------------------+
+
+// Update All Order Blocks
+void updateOrderBlocks() {
+    // Clear existing OB array
+    ArrayResize(g_orderBlocks, 0);
+
+    int swingCount = ArraySize(g_swings);
+    if(swingCount < 2) return;
+
+    // Find OBs from recent swing points
+    for(int i = MathMax(0, swingCount - OB_LOOKBACK_BARS); i < swingCount; i++) {
+        if(g_swings[i].isHigh) {
+            // Swing high - look for bearish OB before it
+            SMCOrderBlock ob = findBearishOB(g_swings[i].barIndex);
+            if(ob.isValid) {
+                int size = ArraySize(g_orderBlocks);
+                ArrayResize(g_orderBlocks, size + 1);
+                g_orderBlocks[size] = ob;
+
+                // Draw OB if enabled
+                if(SHOW_ORDER_BLOCKS && size < MAX_ZONES_DISPLAY) {
+                    drawOrderBlock(ob);
+                }
+            }
+        } else {
+            // Swing low - look for bullish OB before it
+            SMCOrderBlock ob = findBullishOB(g_swings[i].barIndex);
+            if(ob.isValid) {
+                int size = ArraySize(g_orderBlocks);
+                ArrayResize(g_orderBlocks, size + 1);
+                g_orderBlocks[size] = ob;
+
+                // Draw OB if enabled
+                if(SHOW_ORDER_BLOCKS && size < MAX_ZONES_DISPLAY) {
+                    drawOrderBlock(ob);
+                }
+            }
+        }
+    }
+}
+
+// Update All FVGs
+void updateFVGs() {
+    // Clear existing FVG array
+    ArrayResize(g_fvgs, 0);
+
+    // Scan for FVGs in recent price history
+    int lookback = OB_LOOKBACK_BARS * 2;
+    for(int i = 2; i < lookback - 2; i++) {
+        // Check for bullish FVG
+        if(hasBullishFVG(i)) {
+            SMCFairValueGap fvg = createBullishFVG(i);
+            int size = ArraySize(g_fvgs);
+            ArrayResize(g_fvgs, size + 1);
+            g_fvgs[size] = fvg;
+
+            // Draw FVG if enabled
+            if(SHOW_FVG && size < MAX_ZONES_DISPLAY) {
+                drawFVG(fvg);
+            }
+        }
+
+        // Check for bearish FVG
+        if(hasBearishFVG(i)) {
+            SMCFairValueGap fvg = createBearishFVG(i);
+            int size = ArraySize(g_fvgs);
+            ArrayResize(g_fvgs, size + 1);
+            g_fvgs[size] = fvg;
+
+            // Draw FVG if enabled
+            if(SHOW_FVG && size < MAX_ZONES_DISPLAY) {
+                drawFVG(fvg);
+            }
+        }
+    }
+}
+
+// Draw Order Block on Chart
+void drawOrderBlock(SMCOrderBlock &ob) {
+    if(!ob.isValid) return;
+
+    color clr = (ob.type == OB_BULLISH) ? COLOR_BULLISH_OB : COLOR_BEARISH_OB;
+
+    // Create rectangle for OB zone
+    datetime endTime = ob.startTime + PeriodSeconds() * 50;
+    createBox(ob.objName, ob.startTime, ob.highPrice, endTime, ob.lowPrice, clr);
+}
+
+// Draw FVG on Chart
+void drawFVG(SMCFairValueGap &fvg) {
+    color clr = (fvg.type == FVG_BULLISH) ? COLOR_BULLISH_FVG : COLOR_BEARISH_FVG;
+
+    // Create rectangle for FVG zone
+    datetime endTime = fvg.time + PeriodSeconds() * 50;
+    createBox(fvg.objName, fvg.time, fvg.topPrice, endTime, fvg.bottomPrice, clr);
 }
 
 //+------------------------------------------------------------------+
